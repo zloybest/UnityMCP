@@ -1,0 +1,14 @@
+# Changelog
+
+All notable changes to UnityMCP are documented here.
+
+## [0.22.0] - 2026-08-10
+
+### Changed
+
+- Renamed KebabMCP to UnityMCP, including assemblies, public editor types, settings,
+  logs, resource URIs, authentication header, and performance-test environment key.
+- Extracted the package and its tests from kebabpunk into a standalone UPM repository.
+- Resolved the Windows reload-safe broker from the installed package directory.
+
+[0.22.0]: https://github.com/zloybest/UnityMCP/releases/tag/v0.22.0

@@ -1,0 +1,21 @@
+{
+  "name": "UnityMCP.Editor",
+  "rootNamespace": "UnityMCP",
+  "references": [
+    "Unity.InputSystem",
+    "UnityEditor.TestRunner",
+    "UnityEngine.TestRunner",
+    "UnityEngine.UI"
+  ],
+  "includePlatforms": [
+    "Editor"
+  ],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": true,
+  "defineConstraints": [],
+  "versionDefines": [],
+  "noEngineReferences": false
+}
