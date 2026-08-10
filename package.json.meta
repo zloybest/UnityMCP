@@ -2,7 +2,7 @@ fileFormatVersion: 2
 guid: 2c7c193210c74cb8888c8e2b4d9e1995
 PackageManifestImporter:
   packageName: com.zloybest.unitymcp
-  packageVersion: 0.22.0
+  packageVersion: 0.22.1
   assetPath: Packages/com.zloybest.unitymcp/package.json
   userData:
   assetBundleName:

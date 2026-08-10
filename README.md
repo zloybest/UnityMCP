@@ -16,7 +16,7 @@ Use one of these approaches:
 
 1. In Unity Package Manager, choose **Add package from git URL** and enter:
 
-   `https://github.com/zloybest/UnityMCP.git#v0.22.0`
+   `https://github.com/zloybest/UnityMCP.git#v0.22.1`
 
    The repository must be accessible to Git on that computer.
 

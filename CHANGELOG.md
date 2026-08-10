@@ -2,6 +2,12 @@
 
 All notable changes to UnityMCP are documented here.
 
+## [0.22.1] - 2026-08-10
+
+### Fixed
+
+- Removed duplicate Unity Test Runner references from the package test assembly.
+
 ## [0.22.0] - 2026-08-10
 
 ### Changed
@@ -11,4 +17,5 @@ All notable changes to UnityMCP are documented here.
 - Extracted the package and its tests from kebabpunk into a standalone UPM repository.
 - Resolved the Windows reload-safe broker from the installed package directory.
 
+[0.22.1]: https://github.com/zloybest/UnityMCP/releases/tag/v0.22.1
 [0.22.0]: https://github.com/zloybest/UnityMCP/releases/tag/v0.22.0

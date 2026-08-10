@@ -2,9 +2,7 @@
   "name": "UnityMCP.Editor.Tests",
   "rootNamespace": "UnityMCP.Tests",
   "references": [
-    "UnityMCP.Editor",
-    "UnityEditor.TestRunner",
-    "UnityEngine.TestRunner"
+    "UnityMCP.Editor"
   ],
   "includePlatforms": [
     "Editor"
