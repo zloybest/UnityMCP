@@ -2,6 +2,16 @@
 
 All notable changes to UnityMCP are documented here.
 
+## [0.23.0] - 2026-08-10
+
+### Added
+
+- Integrated the former KebabProxy as the zero-dependency `Proxy~` Node.js tool.
+- Added reload-tolerant stdio forwarding, optional HTTP forwarding, authentication token
+  support, privacy-conscious logging defaults, and Node integration tests.
+- Documented direct Streamable HTTP and proxy-based client configurations, including
+  migration from the former KebabMCP/KebabProxy names.
+
 ## [0.22.3] - 2026-08-10
 
 ### Fixed
@@ -29,6 +39,7 @@ All notable changes to UnityMCP are documented here.
 - Extracted the package and its tests from kebabpunk into a standalone UPM repository.
 - Resolved the Windows reload-safe broker from the installed package directory.
 
+[0.23.0]: https://github.com/zloybest/UnityMCP/releases/tag/v0.23.0
 [0.22.3]: https://github.com/zloybest/UnityMCP/releases/tag/v0.22.3
 [0.22.2]: https://github.com/zloybest/UnityMCP/releases/tag/v0.22.2
 [0.22.1]: https://github.com/zloybest/UnityMCP/releases/tag/v0.22.1

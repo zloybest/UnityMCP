@@ -18,7 +18,7 @@ using UnityEngine.SceneManagement;
 [InitializeOnLoad]
 public static partial class UnityMCPServer
 {
-    private const string ServerVersion = "0.22.3";
+    private const string ServerVersion = "0.23.0";
     private const string DefaultHost = "127.0.0.1";
     private const string VirtualProjectCloneArgument = "--virtual-project-clone";
     private const string CurrentPlayerTypeName = "Unity.Multiplayer.Playmode.CurrentPlayer";

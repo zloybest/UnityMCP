@@ -1,4 +1,4 @@
-# UnityMCP (Universal Package, v0.22.3)
+# UnityMCP (Universal Package, v0.23.0)
 
 UnityMCP is a reusable Unity 6 Editor MCP server intended for local development stability.
 This repository is a Unity Package Manager package and can be installed in Unity projects
@@ -18,6 +18,7 @@ without compiling against the host project's gameplay code.
 - Script: `Editor/UnityMCPServer.Core.cs` (+ partial files)
 - Editor control window: `Editor/UnityMCPControlWindow.cs`
 - Default endpoint: `http://127.0.0.1:8090/`
+- Optional zero-dependency Node.js stdio/HTTP proxy: `Proxy~/index.js`
 - On Windows, a hidden PowerShell broker owns the stable public endpoint while each reloadable Unity domain publishes an ephemeral loopback backend under `Library/UnityMCP`.
 - On non-Windows Editors, the MCP server binds the configured loopback endpoint directly.
 - Project-local port and auto-start settings are stored in `ProjectSettings/UnityMCPSettings.asset`.
@@ -44,14 +45,76 @@ without compiling against the host project's gameplay code.
 
 See the repository `README.md` for the complete setup. The short path is:
 
-1. Add `https://github.com/zloybest/UnityMCP.git#v0.22.3`
+1. Add `https://github.com/zloybest/UnityMCP.git#v0.23.0`
    through Unity Package Manager, or copy the complete directory to `Packages/com.zloybest.unitymcp`.
 2. Open `Tools > Unity MCP > Control Window`, choose a free port, and restart the server.
-3. Register it with Codex:
+3. Register it directly with Codex:
 
    `codex mcp add UnityMCP --url http://127.0.0.1:8090/`
 
 Use a different MCP name and port for every Unity project that may be open concurrently.
+
+## Direct HTTP Or Stdio Proxy
+
+Direct Streamable HTTP is the smallest setup and has the least overhead:
+
+```toml
+[mcp_servers.UnityMCP]
+url = "http://127.0.0.1:8090/"
+startup_timeout_sec = 10.0
+tool_timeout_sec = 180.0
+```
+
+Use the optional stdio proxy when an MCP client needs additional protection from requests
+that overlap compilation or a Unity domain reload. The proxy stays attached to the client,
+serializes its newline-delimited JSON-RPC requests, preserves the upstream MCP session ID,
+retries temporary connection failures, HTTP 502/503/504, and Unity's empty reload
+response, and translates JSON or SSE responses back to stdio.
+
+Requirements and setup:
+
+1. Install Node.js 18 or newer. The proxy has no third-party dependencies.
+2. Clone `https://github.com/zloybest/UnityMCP` to a stable path. Do not configure a path
+   under `Library/PackageCache`, because Unity can change that directory on package updates.
+3. Configure the client to launch `Proxy~/index.js --stdio`:
+
+```toml
+[mcp_servers.UnityMCP]
+command = "node"
+args = ['C:\path\to\UnityMCP\Proxy~\index.js', "--stdio"]
+startup_timeout_sec = 10.0
+tool_timeout_sec = 180.0
+```
+
+For a UnityMCP endpoint on a non-default port:
+
+```toml
+[mcp_servers.UnityMCP.env]
+TARGET_URL = "http://127.0.0.1:8092/"
+```
+
+The equivalent Codex command is:
+
+```powershell
+codex mcp add UnityMCP -- node "C:\path\to\UnityMCP\Proxy~\index.js" --stdio
+```
+
+For a non-default port, place `--env TARGET_URL=http://127.0.0.1:8092/` before the `--`
+separator. Restart the MCP client or start a new session after changing configuration,
+then call `ping`.
+
+The proxy defaults to five attempts, three seconds apart, with a 15-second timeout per
+attempt. Configure `MAX_RETRIES`, `RETRY_DELAY_MS`, and `UPSTREAM_TIMEOUT_MS` in the MCP
+server environment when different timing is needed. If UnityMCP authentication is enabled,
+set `UNITYMCP_AUTH_TOKEN` in that environment. Proxy diagnostics are written beside the
+script under `Proxy~/logs`; bodies are excluded by default. The complete proxy reference is
+in [`Proxy~/README.md`](../Proxy~/README.md).
+
+Migration from the former standalone proxy:
+
+- Rename `[mcp_servers.KebabMCP]` to `[mcp_servers.UnityMCP]`.
+- Replace the old `KebabProxy\index.js` path with `UnityMCP\Proxy~\index.js`.
+- Remove the old proxy's npm-install step; the integrated proxy uses only Node.js built-ins.
 
 ## MCP JSON-RPC Notes
 
@@ -181,7 +244,7 @@ Notes:
   "error": "",
   "errorCode": "",
   "dataJson": "{\"message\":\"pong\"}",
-  "serverVersion": "0.22.3"
+  "serverVersion": "0.23.0"
 }
 ```
 

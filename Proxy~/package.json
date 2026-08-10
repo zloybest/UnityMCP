@@ -1,0 +1,15 @@
+{
+  "name": "unitymcp-proxy",
+  "version": "0.23.0",
+  "private": true,
+  "description": "Reload-tolerant stdio and HTTP proxy for the UnityMCP Editor server.",
+  "main": "index.js",
+  "scripts": {
+    "start": "node index.js",
+    "start:stdio": "node index.js --stdio",
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
