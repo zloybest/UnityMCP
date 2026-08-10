@@ -3,7 +3,6 @@ using System.Diagnostics;
 using System.Globalization;
 using System.IO;
 using UnityEditor;
-using UnityEditor.PackageManager;
 using UnityEngine;
 
 public static partial class UnityMCPServer
@@ -148,7 +147,8 @@ public static partial class UnityMCPServer
 
     private static string GetBrokerScriptPath()
     {
-        PackageInfo packageInfo = PackageInfo.FindForAssembly(typeof(UnityMCPServer).Assembly);
+        UnityEditor.PackageManager.PackageInfo packageInfo =
+            UnityEditor.PackageManager.PackageInfo.FindForAssembly(typeof(UnityMCPServer).Assembly);
         if (packageInfo == null || string.IsNullOrWhiteSpace(packageInfo.resolvedPath))
         {
             throw new InvalidOperationException("Could not resolve the UnityMCP package directory.");

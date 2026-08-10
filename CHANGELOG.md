@@ -2,6 +2,12 @@
 
 All notable changes to UnityMCP are documented here.
 
+## [0.22.2] - 2026-08-10
+
+### Fixed
+
+- Fully qualified the Package Manager `PackageInfo` type for Unity 6 compatibility.
+
 ## [0.22.1] - 2026-08-10
 
 ### Fixed
@@ -17,5 +23,6 @@ All notable changes to UnityMCP are documented here.
 - Extracted the package and its tests from kebabpunk into a standalone UPM repository.
 - Resolved the Windows reload-safe broker from the installed package directory.
 
+[0.22.2]: https://github.com/zloybest/UnityMCP/releases/tag/v0.22.2
 [0.22.1]: https://github.com/zloybest/UnityMCP/releases/tag/v0.22.1
 [0.22.0]: https://github.com/zloybest/UnityMCP/releases/tag/v0.22.0
