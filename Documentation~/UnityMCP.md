@@ -1,4 +1,4 @@
-# UnityMCP (Universal Package, v0.22.2)
+# UnityMCP (Universal Package, v0.22.3)
 
 UnityMCP is a reusable Unity 6 Editor MCP server intended for local development stability.
 This repository is a Unity Package Manager package and can be installed in Unity projects
@@ -44,7 +44,7 @@ without compiling against the host project's gameplay code.
 
 See the repository `README.md` for the complete setup. The short path is:
 
-1. Add `https://github.com/zloybest/UnityMCP.git#v0.22.2`
+1. Add `https://github.com/zloybest/UnityMCP.git#v0.22.3`
    through Unity Package Manager, or copy the complete directory to `Packages/com.zloybest.unitymcp`.
 2. Open `Tools > Unity MCP > Control Window`, choose a free port, and restart the server.
 3. Register it with Codex:
@@ -181,7 +181,7 @@ Notes:
   "error": "",
   "errorCode": "",
   "dataJson": "{\"message\":\"pong\"}",
-  "serverVersion": "0.22.2"
+  "serverVersion": "0.22.3"
 }
 ```
 
