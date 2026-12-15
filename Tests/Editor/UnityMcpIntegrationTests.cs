@@ -12,6 +12,7 @@ using UnityEngine;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine.SceneManagement;
+using UnityEngine.TestTools;
 
 [Explicit("Long-running MCP integration suite; excluded from regular EditMode runs.")]
 public class UnityMcpIntegrationTests
@@ -281,6 +282,36 @@ public class UnityMcpIntegrationTests
         Assert.AreEqual(7, payload.Value<int>("linesRequested"));
         Assert.LessOrEqual(payload.Value<int>("linesReturned"), 7);
         Assert.IsNotNull(payload["entries"]);
+    }
+
+    [Test]
+    public async Task GetConsole_FiltersByUnitySeverity()
+    {
+        string marker = $"[UnityMCP console test {Guid.NewGuid():N}]";
+        string log = marker + " exception handled, error count is zero";
+        string warning = marker + " simulated retry";
+        string error = marker + " expected failure";
+        Debug.Log(log);
+        Debug.LogWarning(warning);
+        LogAssert.Expect(LogType.Error, error);
+        Debug.LogError(error);
+
+        async Task<JArray> ReadEntries(string types)
+        {
+            JObject response = await SendToolCallAsync("get_console", new JObject
+            {
+                ["filterText"] = marker,
+                ["logTypes"] = types
+            });
+            return (JArray)GetStructuredContent(response)["entries"];
+        }
+
+        JArray all = await ReadEntries("log,warning,error");
+        CollectionAssert.AreEqual(new[] { error, warning, log }, all.Values<string>("message"));
+        CollectionAssert.AreEqual(new[] { "error", "warning", "log" }, all.Values<string>("type"));
+        Assert.AreEqual(error, (await ReadEntries("error")).Single().Value<string>("message"));
+        Assert.AreEqual(warning, (await ReadEntries("warning")).Single().Value<string>("message"));
+        Assert.AreEqual(log, (await ReadEntries("log")).Single().Value<string>("message"));
     }
 
     [Test]

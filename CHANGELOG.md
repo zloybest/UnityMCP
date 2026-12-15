@@ -6,6 +6,9 @@ All notable changes to UnityMCP are documented here.
 
 ### Fixed
 
+- Fix `get_console` severity and `logTypes` filtering for Unity 6. Ordinary logs,
+  warnings, and errors now retain their severity even when messages mention
+  exceptions or Unity adds stack trace flags.
 - Restore Unity 6.6 compilation by tracking prefab roots directly during unpacking.
   This removes the call to the obsolete `GetInstanceID()` API.
 

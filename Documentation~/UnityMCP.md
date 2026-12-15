@@ -310,7 +310,9 @@ Notes:
 21. `capture_game_view`
    - Captures Game view screenshot to `outputPath` (`.png`), optional `superSize` multiplier.
 22. `get_console`
-   - Returns latest console entries (newest-first), filtered by `count`, `logTypes`, `filterText`, `includeStacktrace`.
+   - Returns entries newest first. `count` limits the number of matches. Set `includeStacktrace` to include call stacks.
+   - `logTypes` accepts a comma-separated list of `log`, `warning`, and `error`. Omit it for all three. `info` selects logs. `assert` and `exception` each select the entire error category.
+   - Each entry's `type` and the `logTypes` filter use the same Unity Console severity flags, including compiler and asset import diagnostics. Message text and stack trace flags never change severity. `filterText` performs a case-insensitive substring search.
 23. `clear_console`
    - Clears Unity editor console.
 24. `run_tests`

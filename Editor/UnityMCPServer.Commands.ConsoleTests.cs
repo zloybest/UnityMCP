@@ -177,13 +177,8 @@ public static partial class UnityMCPServer
             return 0;
         }
 
-        object value = field.GetValue(target);
-        if (value is int intValue)
-        {
-            return intValue;
-        }
-
-        return 0;
+        // LogEntry.mode can be an int or an int-backed LogMessageFlags enum.
+        return Convert.ToInt32(field.GetValue(target), CultureInfo.InvariantCulture);
     }
 
     private static string ReadStringField(FieldInfo field, object target)
@@ -234,42 +229,34 @@ public static partial class UnityMCPServer
         return text.Substring(0, breakIndex);
     }
 
-    private static string NormalizeLogType(int mode, string message)
+    private static string NormalizeLogType(int mode)
     {
+        // UnityEditor.ConsoleWindow.Mode also carries stack trace and display flags.
+        // Only the severity bits participate in the Console's error and warning filters.
         const int modeError = 1 << 0;
         const int modeAssert = 1 << 1;
-        const int modeWarning = 1 << 2;
-        const int modeException = 1 << 4;
-        const int modeScriptingError = 1 << 9;
-        const int modeScriptingWarning = 1 << 10;
-        const int modeScriptingException = 1 << 18;
-        const int modeScriptingAssertion = 1 << 22;
+        const int modeFatal = 1 << 4;
+        const int modeAssetImportError = 1 << 6;
+        const int modeAssetImportWarning = 1 << 7;
+        const int modeScriptingError = 1 << 8;
+        const int modeScriptingWarning = 1 << 9;
+        const int modeScriptCompileError = 1 << 11;
+        const int modeScriptCompileWarning = 1 << 12;
+        const int modeScriptingException = 1 << 17;
+        const int modeGraphCompileError = 1 << 20;
+        const int modeScriptingAssertion = 1 << 21;
 
-        if ((mode & (modeException | modeScriptingException | modeError | modeScriptingError | modeAssert | modeScriptingAssertion)) != 0)
+        const int errorMask = modeError | modeAssert | modeFatal | modeAssetImportError |
+            modeScriptingError | modeScriptCompileError | modeScriptingException |
+            modeGraphCompileError | modeScriptingAssertion;
+        const int warningMask = modeAssetImportWarning | modeScriptingWarning | modeScriptCompileWarning;
+
+        if ((mode & errorMask) != 0)
         {
             return "error";
         }
 
-        if ((mode & (modeWarning | modeScriptingWarning)) != 0)
-        {
-            return "warning";
-        }
-
-        if (!string.IsNullOrEmpty(message))
-        {
-            if (message.IndexOf(" error ", StringComparison.OrdinalIgnoreCase) >= 0 ||
-                message.IndexOf("exception", StringComparison.OrdinalIgnoreCase) >= 0)
-            {
-                return "error";
-            }
-
-            if (message.IndexOf(" warning ", StringComparison.OrdinalIgnoreCase) >= 0)
-            {
-                return "warning";
-            }
-        }
-
-        return "log";
+        return (mode & warningMask) != 0 ? "warning" : "log";
     }
 
     private static int CountLeafTests(ITestAdaptor test)

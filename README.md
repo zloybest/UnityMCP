@@ -120,6 +120,12 @@ The old names `KebabMCP` and `KebabProxy` are obsolete. Existing configurations 
 rename the server table to `mcp_servers.UnityMCP` and update the script path to this
 repository's `Proxy~\index.js`.
 
+## Read the Unity Console
+
+Call `get_console` with `{"logTypes":"error"}` to see errors, assertions, and
+exceptions. UnityMCP uses the Editor's severity flags. A normal log that mentions
+an exception stays a `log`. Use `filterText` to search for words in messages.
+
 ## Optional integrations
 
 - Netcode tools discover Netcode for GameObjects at runtime. Without NGO, status/list

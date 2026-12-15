@@ -97,7 +97,12 @@ public static partial class UnityMCPServer
             {
                 logGetEntryMethod.Invoke(null, new[] { (object)i, logEntry });
 
-                int mode = ReadIntField(logModeField, logEntry);
+                string normalizedType = NormalizeLogType(ReadIntField(logModeField, logEntry));
+                if (!wantedTypes.Contains(normalizedType))
+                {
+                    continue;
+                }
+
                 string message = ReadStringField(logMessageField, logEntry);
                 if (string.IsNullOrEmpty(message))
                 {
@@ -105,12 +110,6 @@ public static partial class UnityMCPServer
                 }
 
                 if (string.IsNullOrWhiteSpace(message))
-                {
-                    continue;
-                }
-
-                string normalizedType = NormalizeLogType(mode, message);
-                if (!wantedTypes.Contains(normalizedType))
                 {
                     continue;
                 }
