@@ -2,6 +2,13 @@
 
 All notable changes to UnityMCP are documented here.
 
+## [Unreleased]
+
+### Fixed
+
+- Restore Unity 6.6 compilation by tracking prefab roots directly during unpacking.
+  This removes the call to the obsolete `GetInstanceID()` API.
+
 ## [0.23.0] - 2026-08-10
 
 ### Added

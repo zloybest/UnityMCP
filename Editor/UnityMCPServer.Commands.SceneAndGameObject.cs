@@ -3623,7 +3623,7 @@ public static partial class UnityMCPServer
     private static bool TryEnsureEditableHierarchyMutation(GameObject child, GameObject parent, out string error)
     {
         error = string.Empty;
-        HashSet<int> unpackedRoots = new HashSet<int>();
+        HashSet<GameObject> unpackedRoots = new HashSet<GameObject>();
         return TryUnpackNearestPrefabInstanceRoot(child, unpackedRoots, out error) &&
                TryUnpackNearestPrefabInstanceRoot(parent, unpackedRoots, out error);
     }
@@ -3631,11 +3631,11 @@ public static partial class UnityMCPServer
     private static bool TryEnsureEditableStructuralMutation(GameObject target, out string error)
     {
         error = string.Empty;
-        HashSet<int> unpackedRoots = new HashSet<int>();
+        HashSet<GameObject> unpackedRoots = new HashSet<GameObject>();
         return TryUnpackNearestPrefabInstanceRoot(target, unpackedRoots, out error);
     }
 
-    private static bool TryUnpackNearestPrefabInstanceRoot(GameObject target, HashSet<int> unpackedRoots, out string error)
+    private static bool TryUnpackNearestPrefabInstanceRoot(GameObject target, HashSet<GameObject> unpackedRoots, out string error)
     {
         error = string.Empty;
         if (target == null || !PrefabUtility.IsPartOfPrefabInstance(target))
@@ -3655,8 +3655,7 @@ public static partial class UnityMCPServer
             return true;
         }
 
-        int rootId = nearestInstanceRoot.GetInstanceID();
-        if (!unpackedRoots.Add(rootId))
+        if (!unpackedRoots.Add(nearestInstanceRoot))
         {
             return true;
         }
