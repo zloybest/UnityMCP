@@ -312,6 +312,10 @@ public class UnityMcpIntegrationTests
         Assert.AreEqual(error, (await ReadEntries("error")).Single().Value<string>("message"));
         Assert.AreEqual(warning, (await ReadEntries("warning")).Single().Value<string>("message"));
         Assert.AreEqual(log, (await ReadEntries("log")).Single().Value<string>("message"));
+
+        // An ordinary logged error must not make the current assemblies look stale.
+        JObject state = GetStructuredContent(await SendToolCallAsync("get_editor_state", new JObject()));
+        Assert.AreEqual(false, state["scriptCompilationFailed"]?.Value<bool>());
     }
 
     [Test]

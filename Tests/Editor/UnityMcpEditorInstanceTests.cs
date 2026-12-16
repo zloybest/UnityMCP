@@ -1,9 +1,48 @@
 using System.Reflection;
+using Newtonsoft.Json.Linq;
 using NUnit.Framework;
 using UnityEngine;
 
 public class UnityMcpEditorInstanceTests
 {
+    [TestCase(false, false, true, "compilation_failed")]
+    [TestCase(false, true, true, "busy")]
+    [TestCase(false, true, false, "busy")]
+    [TestCase(true, false, false, "busy")]
+    [TestCase(false, false, false, null)]
+    public void TestRunReadiness_DistinguishesFailedCompilationFromBusyAndReady(
+        bool playing, bool compilingOrUpdating, bool compilationFailed, string expectedCode)
+    {
+        MethodInfo method = typeof(UnityMCPServer).GetMethod(
+            "GetTestRunReadinessError", BindingFlags.Static | BindingFlags.NonPublic);
+        Assert.IsNotNull(method);
+        object response = method.Invoke(null, new object[]
+        {
+            "test-request", playing, compilingOrUpdating, compilationFailed
+        });
+        if (expectedCode == null)
+        {
+            Assert.IsNull(response);
+            return;
+        }
+
+        Assert.IsNotNull(response);
+        JObject error = JObject.FromObject(response);
+        Assert.AreEqual(false, error.Value<bool>("success"));
+        Assert.AreEqual("test-request", error.Value<string>("requestId"));
+        Assert.AreEqual(expectedCode, error.Value<string>("errorCode"));
+        Assert.IsEmpty(error.Value<string>("dataJson"));
+        if (expectedCode == "compilation_failed")
+        {
+            StringAssert.Contains("get_console", error.Value<string>("error"));
+        }
+
+        MethodInfo httpStatus = typeof(UnityMCPServer).GetMethod(
+            "GetHttpStatusCode", BindingFlags.Static | BindingFlags.NonPublic);
+        Assert.IsNotNull(httpStatus);
+        Assert.AreEqual(409, httpStatus.Invoke(null, new[] { response }));
+    }
+
     [TestCase(new[] { "Unity.exe", "--virtual-project-clone" }, null, false)]
     [TestCase(new[] { "Unity.exe", "--VIRTUAL-PROJECT-CLONE" }, true, false)]
     [TestCase(new[] { "Unity.exe", "-projectPath", "C:/Project" }, false, false)]

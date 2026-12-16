@@ -64,6 +64,7 @@ public static partial class UnityMCPServer
                 return 403;
             case "conflict":
             case "busy":
+            case "compilation_failed":
                 return 409;
             case "timeout":
                 return 504;

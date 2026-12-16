@@ -147,6 +147,11 @@ with a newer complete version. Reopen Unity and verify `ping` reports the expect
 
 ## Development and tests
 
+After editing scripts, call `refresh` and wait for `get_editor_state` to report
+`isCompiling=false` and `isUpdating=false`. If `scriptCompilationFailed` is true,
+`run_tests` and `run_tests_filtered` return `compilation_failed` without starting a
+job. Use `get_console` with `logTypes=error`, fix the errors and refresh before retrying.
+
 To work on the package locally, use Package Manager's **Add package from disk** command
 and select this repository's `package.json`. Add `com.zloybest.unitymcp` to the host
 project's `testables` array to expose the package's Edit Mode tests in Unity Test Runner.

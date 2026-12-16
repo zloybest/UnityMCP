@@ -178,6 +178,7 @@ public static partial class UnityMCPServer
         public bool isPlaying;
         public bool isCompiling;
         public bool isUpdating;
+        public bool scriptCompilationFailed;
         public string activeSceneName;
         public string activeScenePath;
         public int selectionCount;

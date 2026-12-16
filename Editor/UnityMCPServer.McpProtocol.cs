@@ -887,7 +887,7 @@ public static partial class UnityMCPServer
             case "ping":
                 return "Health check for UnityMCP server.";
             case "get_editor_state":
-                return "Returns active Unity editor state and active scene.";
+                return "Returns Unity editor state, including isCompiling, isUpdating, scriptCompilationFailed and the active scene.";
             case "play_state":
                 return "Returns current play mode state.";
             case "play_start":
@@ -943,9 +943,9 @@ public static partial class UnityMCPServer
             case "clear_console":
                 return "Clears Unity editor console.";
             case "run_tests":
-                return "Starts an EditMode or PlayMode test run and returns a job id. Performance tests remain disabled unless includePerformanceTests=true.";
+                return "Starts an EditMode or PlayMode test run and returns a job id. Returns compilation_failed if scripts failed to compile. Performance tests remain disabled unless includePerformanceTests=true.";
             case "run_tests_filtered":
-                return "Starts a filtered EditMode/PlayMode test run. Performance tests remain disabled unless includePerformanceTests=true.";
+                return "Starts a filtered EditMode or PlayMode test run. Returns compilation_failed if scripts failed to compile. Performance tests remain disabled unless includePerformanceTests=true.";
             case "get_test_job":
                 return "Gets async test job status snapshot.";
             case "build_player":

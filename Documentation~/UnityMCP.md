@@ -255,7 +255,8 @@ Notes:
 1. `ping`
    - Returns `pong`, UTC timestamp, and server version.
 2. `get_editor_state`
-   - Returns editor runtime state (`isPlaying`, `isCompiling`, `isUpdating`, active scene, selection count).
+   - Returns editor runtime state (`isPlaying`, `isCompiling`, `isUpdating`, `scriptCompilationFailed`, active scene, selection count).
+   - Check `scriptCompilationFailed` after compilation and import finish. A failed compile can leave Unity idle with the previous assemblies still loaded.
 3. `play_state`
    - Returns current play mode state (`isPlaying`, `isPaused`, compile/update flags, transition flag).
 4. `play_start`
@@ -317,10 +318,12 @@ Notes:
    - Clears Unity editor console.
 24. `run_tests`
    - Starts Unity Test Runner async job (`EditMode` or `PlayMode`) and returns `jobId`.
+   - Both test commands return `busy` during compilation or import. If Unity reports a failed script compilation, they return `compilation_failed` before saving scenes, starting a job or replacing previous results. Ordinary Console errors and compiler warnings do not block tests.
    - The deterministic performance suite runs only with `mode=PlayMode` and `includePerformanceTests=true`.
 25. `get_test_job`
    - Returns status/progress/failures snapshot for a previously started test job.
 26. `run_tests_filtered`
+   - Uses the same compilation checks as `run_tests`.
    - Starts filtered async test run (`EditMode` / `PlayMode`) using one or more filters:
    - `testNames`, `groupNames` (regex), `categoryNames`, `assemblyNames`, `testFilter` (alias to regex group filter).
    - Exact deterministic-suite or `Performance` category filters require `includePerformanceTests=true` and `mode=PlayMode`.
@@ -436,6 +439,7 @@ Notes:
 - `unauthorized`
 - `not_found`
 - `busy`
+- `compilation_failed` (HTTP 409 for direct commands). Call `get_console` with `logTypes=error`, fix the script errors, call `refresh` and wait for successful compilation before retrying.
 - `conflict`
 - `read_only`
 - `needs_confirmation`

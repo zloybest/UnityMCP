@@ -44,6 +44,7 @@ public static partial class UnityMCPServer
             isPlaying = EditorApplication.isPlaying,
             isCompiling = EditorApplication.isCompiling,
             isUpdating = EditorApplication.isUpdating,
+            scriptCompilationFailed = EditorUtility.scriptCompilationFailed,
             activeSceneName = activeScene.name,
             activeScenePath = activeScene.path,
             selectionCount = Selection.objects?.Length ?? 0
@@ -185,11 +186,6 @@ public static partial class UnityMCPServer
 
     private static SimpleUnityMcpResponse HandleRunTests(SimpleUnityMcpRequest request)
     {
-        if (!EnsureTestRunnerInitialized(out string error))
-        {
-            return SimpleUnityMcpResponse.CreateError(request.requestId, "internal_error", error);
-        }
-
         TestMode mode = ParseTestMode(request.mode);
         if (IsPerformanceModeConflict(
                 mode,
@@ -218,11 +214,6 @@ public static partial class UnityMCPServer
 
     private static SimpleUnityMcpResponse HandleRunTestsFiltered(SimpleUnityMcpRequest request)
     {
-        if (!EnsureTestRunnerInitialized(out string error))
-        {
-            return SimpleUnityMcpResponse.CreateError(request.requestId, "internal_error", error);
-        }
-
         TestMode mode = ParseTestMode(request.mode);
         string[] testNames = ParseCsvList(request.testNames);
         string[] groupNames = ParseCsvList(request.groupNames);
@@ -285,6 +276,38 @@ public static partial class UnityMCPServer
             includePerformanceTests: request.includePerformanceTests);
     }
 
+    private static SimpleUnityMcpResponse GetTestRunReadinessError(
+        string requestId, bool playingOrTransitioning, bool compilingOrUpdating, bool scriptCompilationFailed)
+    {
+        if (playingOrTransitioning)
+        {
+            return SimpleUnityMcpResponse.CreateError(
+                requestId,
+                "busy",
+                "Cannot start tests while editor is in play mode (or transitioning play mode). Stop play mode and retry.");
+        }
+
+        if (compilingOrUpdating)
+        {
+            return SimpleUnityMcpResponse.CreateError(
+                requestId,
+                "busy",
+                "Editor is compiling or updating. Try again after editor is ready.");
+        }
+
+        // Unity can still run the last successfully compiled assemblies after a failed compile.
+        if (scriptCompilationFailed)
+        {
+            return SimpleUnityMcpResponse.CreateError(
+                requestId,
+                "compilation_failed",
+                "Script compilation failed. Use get_console with logTypes=error to inspect the errors. " +
+                "Fix them, call refresh and wait for successful compilation before retrying.");
+        }
+
+        return null;
+    }
+
     private static SimpleUnityMcpResponse StartTestRun(
         SimpleUnityMcpRequest request,
         TestMode mode,
@@ -293,31 +316,30 @@ public static partial class UnityMCPServer
         string filterSummary,
         bool includePerformanceTests)
     {
-        string jobId = Guid.NewGuid().ToString("N");
-        long nowMs = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
-        const long staleRunningJobTimeoutMs = 120000;
-        string effectiveFilterSummary = AppendPerformanceFlagToFilterSummary(filterSummary, includePerformanceTests);
-
-        if (EditorApplication.isPlaying || EditorApplication.isPlayingOrWillChangePlaymode)
+        SimpleUnityMcpResponse readinessError = GetTestRunReadinessError(
+            request.requestId,
+            EditorApplication.isPlaying || EditorApplication.isPlayingOrWillChangePlaymode,
+            EditorApplication.isCompiling || EditorApplication.isUpdating,
+            EditorUtility.scriptCompilationFailed);
+        if (readinessError != null)
         {
-            return SimpleUnityMcpResponse.CreateError(
-                request.requestId,
-                "busy",
-                "Cannot start tests while editor is in play mode (or transitioning play mode). Stop play mode and retry.");
+            return readinessError;
         }
 
-        if (EditorApplication.isCompiling || EditorApplication.isUpdating)
+        if (!EnsureTestRunnerInitialized(out string error))
         {
-            return SimpleUnityMcpResponse.CreateError(
-                request.requestId,
-                "busy",
-                "Editor is compiling or updating. Try again after editor is ready.");
+            return SimpleUnityMcpResponse.CreateError(request.requestId, "internal_error", error);
         }
 
         if (!TryAutoSaveDirtyOpenScenes(out string autoSaveError))
         {
             return SimpleUnityMcpResponse.CreateError(request.requestId, "dirty_scene", autoSaveError);
         }
+
+        string jobId = Guid.NewGuid().ToString("N");
+        long nowMs = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
+        const long staleRunningJobTimeoutMs = 120000;
+        string effectiveFilterSummary = AppendPerformanceFlagToFilterSummary(filterSummary, includePerformanceTests);
 
         lock (TestSyncRoot)
         {

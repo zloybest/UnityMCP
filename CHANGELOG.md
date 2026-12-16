@@ -6,6 +6,9 @@ All notable changes to UnityMCP are documented here.
 
 ### Fixed
 
+- Reject `run_tests` and `run_tests_filtered` with `compilation_failed` when Unity
+  would run stale assemblies after a failed script compilation. Expose
+  `scriptCompilationFailed` in `get_editor_state`.
 - Fix `get_console` severity and `logTypes` filtering for Unity 6. Ordinary logs,
   warnings, and errors now retain their severity even when messages mention
   exceptions or Unity adds stack trace flags.
